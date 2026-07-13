@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFLIX: Occult Assessment (B2)</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #050a05; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; font-family: 'Inter', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; background-image: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.8) 100%); }
+        #mobile-container { width: 100%; max-width: 450px; height: 100dvh; max-height: 900px; background-color: #0a0000; position: relative; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 0 50px rgba(153, 27, 27, 0.2); border-top: 4px solid #991b1b; }
+        @media (min-width: 480px) { #mobile-container { height: 90vh; border-radius: 0.5rem; border: 2px solid #450a0a; } }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; background-color: #0a0000; transform: translateX(100%); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); z-index: 10; }
+        .screen.active { transform: translateX(0); z-index: 20; }
+        .screen.previous { transform: translateX(-100%); z-index: 10; }
+        .option-btn { background-color: rgba(0,0,0,0.8); border: 1px solid #450a0a; color: #e2e8f0; font-family: 'Inter', sans-serif; transition: all 0.2s ease; position: relative; text-align: left; padding: 1.25rem; border-radius: 2px; width: 100%; font-size: 1rem; font-weight: 600; }
+        .option-btn:hover { border-color: #991b1b; background-color: rgba(153, 27, 27, 0.05); }
+        .option-btn.selected { border-color: #991b1b; background-color: rgba(153, 27, 27, 0.2); color: white; box-shadow: inset 0 0 15px rgba(153, 27, 27, 0.3); }
+        .option-btn.correct { border-color: #166534; color: #166534; background-color: rgba(22,101,52,0.1); }
+        .option-btn.wrong { border-color: #ef4444; color: #ef4444; background-color: rgba(239, 68, 68, 0.1); }
+        .tech-btn { background: transparent; color: #991b1b; font-family: 'Cinzel', serif; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; transition: all 0.2s; width: 100%; padding: 1.25rem; border-radius: 2px; border: 1px solid #991b1b; box-shadow: inset 0 0 10px rgba(153, 27, 27, 0.2); }
+        .tech-btn:hover:not(:disabled) { background: #991b1b; color: #fff; box-shadow: 0 0 20px rgba(153, 27, 27, 0.4); }
+        .tech-btn:disabled { border-color: #333; color: #555; box-shadow: none; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <div id="mobile-container">
+        <!-- SCREEN 1: LOGIN -->
+        <div id="screen-login" class="screen active flex items-center justify-center p-8 text-center">
+            <div class="z-10 w-full flex flex-col items-center bg-[#050505] p-8 border border-[#450a0a] shadow-[0_0_30px_rgba(153,27,27,0.1)]">
+                <span class="text-6xl mb-4 opacity-80 grayscale">🕸️</span>
+                <h2 class="font-['Cinzel'] text-xs tracking-[0.2em] text-gray-500 mb-2 uppercase font-bold">The Archives</h2>
+                <h1 class="font-['Cinzel'] text-3xl font-black tracking-widest mb-6 text-white uppercase leading-tight">Dark<br>Confessions</h1>
+                <p class="text-sm text-gray-400 mb-10 leading-relaxed font-medium bg-black p-4 border border-[#450a0a]">
+                    "Test your knowledge of the Third Conditional and Modals of Regret. Do not break the branch."
+                </p>
+                <button onclick="startQuiz()" class="tech-btn">OPEN THE BOOK</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: QUIZ -->
+        <div id="screen-quiz" class="screen flex flex-col">
+            <header class="bg-black border-b border-[#450a0a] p-4 shrink-0 flex items-center justify-between z-20 shadow-md">
+                <div class="flex items-center gap-3">
+                    <span class="text-[#991b1b] text-lg">✒️</span>
+                    <span class="font-['Cinzel'] font-bold uppercase tracking-widest text-xs text-gray-400" id="q-category">Grammar</span>
+                </div>
+                <span class="font-['Cinzel'] font-black text-xs text-white bg-[#991b1b] px-3 py-1" id="q-counter">1/15</span>
+            </header>
+
+            <div class="w-full h-1 bg-black shrink-0"><div id="progress-bar" class="h-full bg-[#991b1b] shadow-[0_0_10px_#991b1b] transition-all duration-300" style="width: 0%;"></div></div>
+
+            <div class="flex-1 overflow-y-auto no-scrollbar p-6 flex flex-col relative bg-[#0a0000]">
+                <div class="bg-[#050505] p-6 border border-[#450a0a] mb-8 border-l-4 border-l-[#991b1b]">
+                    <h2 id="q-text" class="text-lg font-bold text-white leading-relaxed font-base">Question goes here?</h2>
+                </div>
+                <div id="options-container" class="flex flex-col gap-4 mb-8"></div>
+                <div class="flex-1"></div>
+                <div id="feedback-area" class="hidden mb-6 p-4 text-sm font-bold border font-['Cinzel'] tracking-widest uppercase"></div>
+            </div>
+
+            <div class="p-4 bg-black border-t border-[#450a0a] shrink-0">
+                <button id="btn-next" onclick="handleNext()" disabled class="tech-btn py-4">CONFESS</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: RESULTS -->
+        <div id="screen-results" class="screen flex flex-col relative overflow-hidden bg-[#0a0000]">
+            <header class="bg-black p-4 shrink-0 text-center border-b border-[#450a0a] z-10">
+                <span class="font-['Cinzel'] font-bold uppercase tracking-widest text-xs text-gray-500">RITUAL COMPLETE</span>
+            </header>
+
+            <div class="flex-1 flex flex-col items-center justify-center p-8 text-center z-10 relative">
+                <div id="result-icon" class="text-7xl mb-6 relative z-10 drop-shadow-[0_0_20px_#991b1b]">👁️</div>
+                <h1 id="result-title" class="text-3xl font-['Cinzel'] font-black text-white uppercase tracking-widest mb-2 relative z-10">Title</h1>
+                <p id="result-subtitle" class="text-sm font-bold text-gray-400 mb-8 uppercase tracking-widest relative z-10 font-['Cinzel']">
+                    Score: <span id="final-score" class="text-[#991b1b] text-lg font-black">15</span> / 15
+                </p>
+                <div class="w-full bg-[#050505] p-6 border border-[#450a0a] shadow-[0_0_30px_rgba(153,27,27,0.1)] mb-10 relative z-10 border-t-2 border-t-[#991b1b]">
+                    <p id="result-msg" class="text-base text-gray-300 leading-relaxed font-medium">"Message goes here."</p>
+                </div>
+                <button onclick="restartApp()" class="w-full tech-btn text-sm py-4 relative z-10">CLOSE THE BOOK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // VOCABULARY
+            { category: "The Lexicon", question: "A magic spell that causes bad luck or death is called a...", options: ["Wish", "Curse", "Secret"], correctIndex: 1, explanation: "A curse is a dark magic spell." },
+            { category: "The Lexicon", question: "A romantic relationship outside of a marriage is called an...", options: ["Affair", "Obsession", "Event"], correctIndex: 0, explanation: "An affair is a secret romantic relationship." },
+            { category: "The Lexicon", question: "If something repeatedly causes you fear or anxiety from the past, it...", options: ["Haunts you", "Curses you", "Breaks you"], correctIndex: 0, explanation: "To haunt is to visit or bother continually." },
+            { category: "The Lexicon", question: "An idea or person you cannot stop thinking about is an...", options: ["Affair", "Obsession", "Omen"], correctIndex: 1, explanation: "An obsession takes over your mind." },
+            
+            // THIRD CONDITIONAL
+            { category: "Grammar: Third Cond.", question: "We use the Third Conditional to talk about...", options: ["Plans for the future.", "Imaginary situations in the past that did not happen.", "Things happening right now."], correctIndex: 1, explanation: "It changes a past event to imagine a different result." },
+            { category: "Grammar: Third Cond.", question: "Complete: 'If she ________ an affair, the curse wouldn't have started.'", options: ["didn't have", "hasn't had", "hadn't had"], correctIndex: 2, explanation: "If + Past Perfect (hadn't had)." },
+            { category: "Grammar: Third Cond.", question: "Complete: 'If they had left the house early, they ________ survived.'", options: ["would survive", "would have", "would have survived"], correctIndex: 2, explanation: "Result = would have + Past Participle." },
+            { category: "Grammar: Third Cond.", question: "Choose the correct sentence:", options: ["If he had known the truth, he would have run away.", "If he knew the truth, he would have run away.", "If he had known the truth, he would run away."], correctIndex: 0, explanation: "If + Had Known, Would Have + Run." },
+            { category: "Grammar: Third Cond.", question: "The Third Conditional is often used to express...", options: ["Happiness", "Regret or Blame", "Future predictions"], correctIndex: 1, explanation: "We use it to say 'I wish I had done things differently'." },
+            
+            // MODALS OF REGRET
+            { category: "Grammar: Regret", question: "To express regret about a mistake you made, you say:", options: ["I must have...", "I shouldn't have...", "I can't have..."], correctIndex: 1, explanation: "'Shouldn't have' means it was a bad idea to do it." },
+            { category: "Grammar: Regret", question: "Complete: 'I ________ broken that branch in the forest.'", options: ["shouldn't have", "mustn't have", "couldn't have"], correctIndex: 0, explanation: "It was a mistake. I shouldn't have done it." },
+            { category: "Grammar: Regret", question: "Complete: 'She ________ told her husband the truth before it was too late.'", options: ["should have", "must have", "can have"], correctIndex: 0, explanation: "It was the right thing to do, but she didn't do it." },
+            
+            // CONTEXT
+            { category: "Context Analysis", question: "In the trailer for Obsession, what happens when the branch is broken?", options: ["A bird dies.", "A dark wish is made and a curse begins.", "The mother-in-law leaves."], correctIndex: 1, explanation: "Breaking the branch seals a dark pact." },
+            { category: "Context Analysis", question: "What is the main theme of the story?", options: ["A normal family vacation.", "A woman's guilt over an affair and a sinister mother-in-law.", "A ghost hunting game."], correctIndex: 1, explanation: "It's about secrets, obsession, and the consequences of our desires." },
+            { category: "Context Analysis", question: "Who says 'You have to be careful what you wish for'?", options: ["The husband.", "The mother-in-law.", "The priest."], correctIndex: 1, explanation: "The mother-in-law gives the final chilling warning." }
+        ];
+
+        let currentQuestionIndex = 0; let score = 0; let hasAnswered = false; let selectedIdx = null;
+
+        function startQuiz() { currentQuestionIndex = 0; score = 0; switchScreen('screen-login', 'screen-quiz'); loadQuestion(); }
+        function switchScreen(oldId, newId) { const oldScreen = document.getElementById(oldId); const newScreen = document.getElementById(newId); if(oldScreen) oldScreen.classList.replace('active', 'previous'); if(newScreen) { newScreen.classList.remove('previous'); newScreen.classList.add('active'); } }
+
+        function loadQuestion() {
+            hasAnswered = false; selectedIdx = null; const q = questions[currentQuestionIndex];
+            document.getElementById('q-counter').innerText = `${currentQuestionIndex + 1}/15`;
+            document.getElementById('q-category').innerText = q.category; document.getElementById('q-text').innerText = q.question;
+            document.getElementById('progress-bar').style.width = `${(currentQuestionIndex / 15) * 100}%`;
+            
+            const container = document.getElementById('options-container'); container.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button'); btn.className = 'option-btn'; btn.innerText = opt;
+                btn.onclick = () => selectOption(idx, btn); container.appendChild(btn);
+            });
+            const nextBtn = document.getElementById('btn-next'); if(nextBtn) { nextBtn.disabled = true; nextBtn.innerText = "CONFESS"; }
+            const fb = document.getElementById('feedback-area'); if(fb) fb.classList.add('hidden');
+        }
+
+        function selectOption(idx, btn) {
+            if(hasAnswered) return; selectedIdx = idx;
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected'); document.getElementById('btn-next').disabled = false;
+        }
+
+        function handleNext() { if(!hasAnswered) checkAnswer(); else { currentQuestionIndex++; if(currentQuestionIndex < 15) loadQuestion(); else finishQuiz(); } }
+
+        function checkAnswer() {
+            hasAnswered = true; const q = questions[currentQuestionIndex];
+            const btns = document.querySelectorAll('.option-btn'); const fb = document.getElementById('feedback-area');
+            if(selectedIdx === q.correctIndex) {
+                score++; btns[selectedIdx].classList.add('correct');
+                fb.className = "mb-6 p-4 text-sm font-bold border border-[#166534] text-[#166534] bg-[#166534]/10 rounded font-['Cinzel'] tracking-widest uppercase";
+                fb.innerHTML = "> TRUTH REVEALED: " + q.explanation;
+            } else {
+                btns[selectedIdx].classList.add('wrong'); btns[q.correctIndex].classList.add('correct');
+                fb.className = "mb-6 p-4 text-sm font-bold border border-red-500 text-red-500 bg-red-500/10 rounded font-['Cinzel'] tracking-widest uppercase";
+                fb.innerHTML = "> LIES: " + q.explanation;
+            }
+            fb.classList.remove('hidden'); document.getElementById('btn-next').innerText = currentQuestionIndex === 14 ? "SEE FATE" : "NEXT SECRET";
+        }
+
+        function finishQuiz() {
+            switchScreen('screen-quiz', 'screen-results'); document.getElementById('final-score').innerText = score;
+            const titleEl = document.getElementById('result-title'); const iconEl = document.getElementById('result-icon'); const msgEl = document.getElementById('result-msg');
+            
+            if(score >= 13) { titleEl.innerText = "Survivor"; iconEl.innerText = "🌿"; msgEl.innerHTML = "Perfect logic. You understand the Third Conditional and the weight of your actions. You survived the woods."; } 
+            else if(score >= 8) { titleEl.innerText = "Haunted"; iconEl.innerText = "👁️"; titleEl.classList.add('text-gray-500'); msgEl.innerHTML = "You survived, but just barely. Review your Modals of Regret before the curse returns."; } 
+            else { titleEl.innerText = "Cursed"; iconEl.innerText = "🕸️"; titleEl.classList.add('text-red-500'); msgEl.innerHTML = "You made the wrong wish. You failed the grammar test. The curse is yours."; }
+        }
+        function restartApp() { switchScreen('screen-results', 'screen-login'); }
+    </script>
+</body>
+</html>
